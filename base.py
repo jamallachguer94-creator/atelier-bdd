@@ -52,28 +52,39 @@ def creer_schema(conn: sqlite3.Connection) -> None:
 # --- Étape 2 : insérer sans injection ------------------------------------------------------------
 def ajouter_machine(conn: sqlite3.Connection, fiche: dict) -> None:
     """Insère une machine à partir de sa fiche JSON (requête paramétrée)."""
-    raise NotImplementedError("à compléter")
+    conn.execute(
+        "INSERT INTO machines (id, nom, atelier, temp_max, vib_max) VALUES (?, ?, ?, ?, ?)",
+        (fiche["id"], fiche["nom"], fiche["atelier"], fiche["temp_max"], fiche["vib_max"]),
+    )
 
 
 def ajouter_releves(conn: sqlite3.Connection, releves: list) -> int:
     """Insère les relevés (horodatage en FORMAT_DATE) en un executemany ; renvoie leur nombre."""
-    raise NotImplementedError("à compléter")
+    lignes = [
+        (machine, horodatage.strftime(FORMAT_DATE), temperature, vibration)
+        for machine, horodatage, temperature, vibration in releves
+    ]
+    conn.executemany(
+        "INSERT INTO releves (machine_id, horodatage, temperature, vibration) VALUES (?, ?, ?, ?)",
+        lignes,
+    )
+    return len(lignes)
 
 
 def importer(conn: sqlite3.Connection, machines: dict[str, dict], releves: list) -> int:
     """Tout ou rien : machines puis relevés, en une seule transaction. Renvoie le nombre de relevés."""
-    raise NotImplementedError("à compléter")
+    with conn:
+        for fiche in machines.values():
+            ajouter_machine(conn, fiche)
+        return ajouter_releves(conn, releves)
 
 
 def chercher_machine(conn: sqlite3.Connection, identifiant: str) -> "sqlite3.Row | None":
     """La ligne de la machine, ou None. Requête paramétrée : aucune injection possible."""
-    raise NotImplementedError("à compléter")
-
-
-def chercher_machine_dangereuse(conn: sqlite3.Connection, identifiant: str) -> list:
-    """NE JAMAIS ÉCRIRE ÇA (fourni pour la démonstration) : la valeur est collée dans le texte SQL."""
-    return conn.execute(f"SELECT * FROM machines WHERE id = '{identifiant}'").fetchall()
-
+    return conn.execute(
+        "SELECT * FROM machines WHERE id = ?",
+        (identifiant,),
+    ).fetchone()
 
 # --- Étape 3 : interroger ------------------------------------------------------------------------
 def moyennes(conn: sqlite3.Connection) -> dict[str, tuple[float, float]]:
