@@ -126,8 +126,9 @@ class DepotORM(Depot):
             ]
 
     # --- Étape 7
+   
     def classement(self):
-        raise NotImplementedError("à compléter")
+        return base.classement(self.conn)
 
 
 # --- Étape 6 : le dépôt sqlite3 et le rapport ----------------------------------------------------
