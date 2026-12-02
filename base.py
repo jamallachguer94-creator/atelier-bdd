@@ -16,6 +16,23 @@ CREATE TABLE IF NOT EXISTS machines (
     derniere_revision TEXT
 );
 
+CREATE TABLE IF NOT EXISTS releves (
+    id          INTEGER PRIMARY KEY,
+    machine_id  TEXT NOT NULL REFERENCES machines(id),
+    horodatage  TEXT NOT NULL,
+    temperature REAL NOT NULL,
+    vibration   REAL NOT NULL CHECK (vibration >= 0)
+);
+
+CREATE TABLE IF NOT EXISTS interventions (
+    id         INTEGER PRIMARY KEY,
+    machine_id TEXT NOT NULL REFERENCES machines(id),
+    date       TEXT NOT NULL,
+    technicien TEXT NOT NULL,
+    duree_min  INTEGER NOT NULL CHECK (duree_min > 0)
+);
+
+
 -- Étape 1 : écrivez ici les tables releves et interventions.
 """
 
