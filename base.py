@@ -105,7 +105,9 @@ def releves_de(conn: sqlite3.Connection, machine_id: str) -> list[tuple[str, flo
 def machines_silencieuses(conn: sqlite3.Connection) -> list[str]:
     """Les machines sans aucun relevé, triées."""
     raise NotImplementedError("à compléter")
-
+def chercher_machine_dangereuse(conn: sqlite3.Connection, identifiant: str) -> list:
+    """NE JAMAIS ÉCRIRE ÇA (fourni pour la démonstration) : la valeur est collée dans le texte SQL."""
+    return conn.execute(f"SELECT * FROM machines WHERE id = '{identifiant}'").fetchall()
 
 # --- Étape 4 : une transaction -------------------------------------------------------------------
 def enregistrer_intervention(conn: sqlite3.Connection, machine_id: str, date: str, technicien: str,
