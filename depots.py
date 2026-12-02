@@ -172,7 +172,7 @@ def rapport(depot: Depot) -> str:
     """Le texte du rapport, construit uniquement avec les méthodes de Depot (polymorphisme)."""
     lignes = ["Moyennes par machine :"]
     for machine, (temp, vib) in depot.moyennes().items():
-        lignes.append(f"  {machine}  température {temp:5.1f}  vibration {vib:4.2f}")
+        lignes.append(f"  {machine}  température {temp:5.1f} vibration {vib:4.2f}")
     liste_alertes = depot.alertes()
     lignes.append(f"Relevés en alerte : {len(liste_alertes)}")
     for machine, horodatage in liste_alertes:
