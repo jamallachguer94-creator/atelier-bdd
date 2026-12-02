@@ -20,13 +20,11 @@ CREATE TABLE IF NOT EXISTS machines (
 """
 
 
-def connecter(chemin=":memory:") -> sqlite3.Connection:
-    """Ouvre la base (en mémoire par défaut) et renvoie la connexion.
-
-    Les lignes lues se comportent comme des dictionnaires (sqlite3.Row), et les clés étrangères
-    sont vérifiées (SQLite ne le fait pas par défaut).
-    """
-    raise NotImplementedError("à compléter")
+def connecter(chemin=":memory:"):
+    conn = sqlite3.connect(chemin)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    return conn
 
 
 def creer_schema(conn: sqlite3.Connection) -> None:
