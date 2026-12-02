@@ -127,8 +127,24 @@ class DepotORM(Depot):
 
     # --- Étape 7
    
+    # --- Étape 7
     def classement(self):
-        return base.classement(self.conn)
+        condition = and_(
+            Releve.machine_id == Machine.id,
+            or_(
+                Releve.temperature > Machine.temp_max,
+                Releve.vibration > Machine.vib_max,
+            ),
+        )
+        nombre = func.count(Releve.id)
+        requete = (
+            select(Machine.id, nombre)
+            .outerjoin(Releve, condition)
+            .group_by(Machine.id)
+            .order_by(nombre.desc(), Machine.id)
+        )
+        with Session(self.moteur) as session:
+            return [(machine_id, nb) for machine_id, nb in session.execute(requete)]
 
 
 # --- Étape 6 : le dépôt sqlite3 et le rapport ----------------------------------------------------
@@ -167,7 +183,7 @@ class DepotSQL(Depot):
     # --- Étape 7
    # --- Étape 7
     def classement(self):
-        raise NotImplementedError("à compléter")
+        return base.classement(self.conn)
 
 
 def rapport(depot: Depot) -> str:
